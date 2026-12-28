@@ -21,6 +21,21 @@ class PublicChecks(unittest.TestCase):
     def test_raw_identifier(self):
         self.assertIn("raw tag identifier", check.scan_text("UID: " + "AB " * 4))
 
+    def test_raw_identifier_in_context(self):
+        spaced, compact = " ".join(["AB"] * 4), "AB" * 4
+        for text in ("The card UID was " + spaced + " today", "- **UID:** `" + compact + "`",
+                     "| UID | 0x" + compact + " |", "| Card | " + spaced + " |",
+                     "CSN = " + ":".join(["0A"] * 7)):
+            with self.subTest(text=text):
+                self.assertIn("raw tag identifier", check.scan_text(text))
+
+    def test_identifier_false_positives(self):
+        for text in ("Never publish the actual UID, customer data or keys.", "28 December 2026",
+                     "2026-12-28", "ATQA 00 04, SAK 08", "UID matched in 7 of 7 reads",
+                     "commit " + "ab" * 20):
+            with self.subTest(text=text):
+                self.assertEqual(check.scan_text(text), [])
+
     def test_email(self):
         self.assertIn("email address", check.scan_text("demo" + "@" + "example.invalid"))
 

@@ -2,7 +2,7 @@
 
 **Date:** 28 December 2026
 **Scope:** lab-owned Proxmark3 Easy; Windows diagnostic session
-**Status:** recovery reported successful; cold-start and actual tag-reading validation pending.
+**Status:** recovery reported successful; cold start and 13.56 MHz tag reading later observed; 125 kHz tag reading not tested.
 
 ## Context
 
@@ -45,7 +45,7 @@ No JTAG or physical disassembly was required.
 
 ## Remaining verification
 
-A physical cold-start test and actual lab-tag reading were not yet confirmed in the supplied report. Do not mark these as passed until observed. This report does not claim independent replication.
+The physical cold start and 13.56 MHz tag reading were observed after the recovery; see [LAB-001](../05-lab-experiments/README.md). Reading a 125 kHz tag has not been tested, and intermittent timeouts on the first command of a session remain unexplained. This report does not claim independent replication.
 
 ## Provenance
 

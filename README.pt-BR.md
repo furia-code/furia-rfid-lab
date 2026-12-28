@@ -20,7 +20,9 @@ Recuperação após incompatibilidade entre bootloader e firmware, com diagnóst
 | Antena LF | 24,96 V, OK |
 | Antena HF | 22,30 V, OK |
 | Integridade | CRC verificado |
-| Partida a frio e leitura real de tags | Confirmação pendente |
+| Partida a frio | Observada |
+| Leitura de tags, 13,56 MHz | Duas tags de laboratório identificadas |
+| Leitura de tags, 125 kHz | Não testada |
 
 Dados do diagnóstico local de 28/12/2026, não reproduzidos independentemente neste repositório.
 

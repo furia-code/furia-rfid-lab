@@ -41,7 +41,11 @@ PATTERNS = {
     "local path": re.compile(r"(?i)[A-Z]:[\\/]Users[\\/]|/home/[A-Za-z0-9_.-]+/"),
     "GitHub token": re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}"),
     "private key": re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
-    "raw tag identifier": re.compile(r"(?im)^\s*(?:UID|CSN)\s*[:=]\s*(?:[0-9a-f]{2}[ :\-]?){4,}\s*$"),
+    # Labelled identifier anywhere in a line, or an unlabelled run of separated hex bytes.
+    # A compact unlabelled value cannot be told apart from a commit hash: review manually.
+    "raw tag identifier": re.compile(
+        r"(?i)\b(?:UID|CSN)s?\b[^\n]{0,40}?\b(?:0x)?(?:[0-9a-f]{2}[ :\-]?){3,9}[0-9a-f]{2}\b"
+        r"|\b[0-9a-f]{2}([ :\-])[0-9a-f]{2}(?:\1[0-9a-f]{2}){2,8}\b"),
     "email address": re.compile(r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"),
 }
 
