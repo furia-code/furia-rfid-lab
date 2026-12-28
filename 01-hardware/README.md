@@ -7,7 +7,7 @@
 | Firmware | Iceman v4.23346-2603 |
 | LF antenna | 125 kHz; 24.96 V reported |
 | HF antenna | 13.56 MHz; 22.30 V reported |
-| Lab tags | Not yet identified |
+| Lab tags | Two 13.56 MHz tags; see the [tag inventory](../04-tag-inventory/README.md) |
 
 External flash was not enabled for the recovered image; its physical presence is unconfirmed. Keep serial numbers, paths and backups private.
 

@@ -2,7 +2,7 @@
 
 **Data:** 28/12/2026
 **Escopo:** equipamento próprio de laboratório; diagnóstico no Windows
-**Status:** recuperação relatada com sucesso; partida a frio e leitura de tags pendentes.
+**Status:** recuperação relatada com sucesso; partida a frio e leitura de tags de 13,56 MHz observadas depois; leitura de 125 kHz não testada.
 
 ## Contexto
 
@@ -45,7 +45,7 @@ Não foi necessário JTAG nem desmontagem.
 
 ## Verificações pendentes
 
-O relatório fornecido não confirmou partida a frio física nem leitura real de tags. Não marcar como aprovadas sem evidência. Este estudo não constitui reprodução independente.
+A partida a frio física e a leitura de tags de 13,56 MHz foram observadas após a recuperação; veja o [LAB-001](../05-lab-experiments/README.md). A leitura de tags de 125 kHz não foi testada, e os timeouts intermitentes no primeiro comando de cada sessão continuam sem explicação. Este estudo não constitui reprodução independente.
 
 ## Origem
 
