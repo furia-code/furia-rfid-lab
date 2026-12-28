@@ -4,8 +4,8 @@
 |---|---|---|
 | 001 | Hardware and recovery case / Hardware e recuperação | Documented (reported) |
 | 002 | Cold-start validation / Partida a frio | Observed, 28 Dec 2026 |
-| 003 | LF/HF fundamentals and read-only tag identification / Fundamentos e identificação | In progress: HF observed, LF not tested |
-| 004 | Anonymized inventory, repeatability and report / Inventário e relatório | Planned |
+| 003 | LF/HF fundamentals and read-only tag identification / Fundamentos e identificação | In progress: HF identified in LAB-001 and LAB-002, LF not tested |
+| 004 | Anonymized inventory, repeatability and report / Inventário e relatório | In progress: LAB-002 documented; controlled range repetition pending |
 | 005 | Authorized access-control assessment methodology / Metodologia autorizada | Planned |
 | 006 | Original reporting helpers / Utilitários de relatório | Planned |
 

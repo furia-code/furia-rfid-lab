@@ -8,7 +8,7 @@ This is a documentation-first repository, not a device-control application.
 | Recovery | Installation and recovery transcript | Bilingual case study | Documented |
 | Fundamentals | Basic RFID concepts | Learning notes | Initial |
 | Inventory | Owned lab tags | Anonymized table | In progress |
-| Experiments | Authorized test plan | Sanitized evidence report | Template |
+| Experiments | Authorized test plan | Sanitized evidence report | In progress |
 | Assessments | Written authorization | Methodology and remediation report | Planned |
 | Publication | Reviewed repository files | GitHub branch and PR | Script provided |
 

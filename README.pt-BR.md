@@ -21,10 +21,10 @@ Recuperação após incompatibilidade entre bootloader e firmware, com diagnóst
 | Antena HF | 22,30 V, OK |
 | Integridade | CRC verificado |
 | Partida a frio | Observada |
-| Leitura de tags, 13,56 MHz | Duas tags de laboratório identificadas |
+| Leitura de tags, 13,56 MHz | Duas tags de laboratório identificadas; veja o [LAB-002](05-lab-experiments/LAB-002.pt-BR.md) |
 | Leitura de tags, 125 kHz | Não testada |
 
-Dados do diagnóstico local de 28/12/2026, não reproduzidos independentemente neste repositório.
+Dados do diagnóstico local de 28/12/2026, exceto o LAB-002, cuja data não foi registrada; não reproduzidos independentemente neste repositório.
 
 ## Estrutura
 
