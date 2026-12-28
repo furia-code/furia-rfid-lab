@@ -1,5 +1,10 @@
 # Lab experiments / Experimentos
 
+| Experiment | Status |
+|---|---|
+| LAB-001 — Baseline validation (below) | Completed with limitations |
+| LAB-002 — MIFARE Classic identification and RF range ([EN](LAB-002.md) · [PT-BR](LAB-002.pt-BR.md)) | Completed with limitations |
+
 ## LAB-001 — Baseline validation (completed with limitations)
 
 - Confirm ownership and scope: only this device and supplied lab tags.

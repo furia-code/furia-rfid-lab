@@ -21,10 +21,10 @@ A Proxmark3 Easy was recovered after a bootloader/firmware mismatch using USB di
 | HF antenna | 22.30 V, OK |
 | Firmware verification | CRC verified |
 | Cold start | Observed |
-| Tag reading, 13.56 MHz | Two lab tags identified |
+| Tag reading, 13.56 MHz | Two lab tags identified; see [LAB-002](05-lab-experiments/LAB-002.md) |
 | Tag reading, 125 kHz | Not tested |
 
-These are results reported by the local diagnostic session on 28 December 2026; they have not been independently reproduced by this repository.
+Except for LAB-002, whose date was not recorded, these results come from the local diagnostic session on 28 December 2026. They have not been independently reproduced by this repository.
 
 ## Lab organization
 

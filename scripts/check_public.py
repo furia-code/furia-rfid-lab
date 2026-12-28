@@ -28,6 +28,8 @@ docs/decisions/001-public-evidence.md
 03-rfid-fundamentals/README.md
 04-tag-inventory/README.md
 05-lab-experiments/README.md
+05-lab-experiments/LAB-002.md
+05-lab-experiments/LAB-002.pt-BR.md
 06-security-audits/README.md
 07-automation/README.md
 08-technical-reports/README.md
