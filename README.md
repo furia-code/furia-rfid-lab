@@ -24,7 +24,7 @@ A Proxmark3 Easy was recovered after a bootloader/firmware mismatch using USB di
 | Tag reading, 13.56 MHz | Two lab tags identified; see [LAB-002](05-lab-experiments/LAB-002.md) |
 | Tag reading, 125 kHz | Not tested |
 
-Except for LAB-002, whose date was not recorded, these results come from the local diagnostic session on 28 December 2026. They have not been independently reproduced by this repository.
+The ACL Analyzer comparison is documented separately in [LAB-003](05-lab-experiments/LAB-003.md). Except for LAB-002, whose date was not recorded, these results come from the local diagnostic session on 28 December 2026. They have not been independently reproduced by this repository.
 
 ## Lab organization
 
@@ -37,6 +37,7 @@ Except for LAB-002, whose date was not recorded, these results come from the loc
 | [Experiments](05-lab-experiments/) | Read-only lab exercises and evidence templates |
 | [Assessments](06-security-audits/) | Authorization and reporting methodology |
 | [Automation](07-automation/) | Original helper scope |
+| [ACL Analyzer](tools/acl-analyzer/) | Offline MIFARE Classic 1K access-condition decoder |
 | [Reports](08-technical-reports/) | Technical report index |
 
 ## Requirements and first session
