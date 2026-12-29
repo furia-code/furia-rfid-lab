@@ -51,4 +51,4 @@ Authorized research, education and defensive review only. No serial/USB interfac
 
 Reference: NXP, [MIFARE Classic EV1 1K, MF1S50yyX/V1](https://www.nxp.com/docs/en/data-sheet/MF1S50YYX_V1.pdf), section 8.7, access-bit layout and tables 7–8.
 
-License: [MIT](LICENSE), for original project code only. No affiliation with NXP or Proxmark3.
+License: [MIT](LICENSE), for original project code only. The FURIA Labs name and logo are [not covered](../../TRADEMARKS.md). No affiliation with NXP or Proxmark3.

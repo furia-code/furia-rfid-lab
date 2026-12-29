@@ -59,6 +59,6 @@ For first publication, see [PUBLISH.md](PUBLISH.md). Contributions should use br
 
 ## License and scope
 
-Original code in this repository is MIT-licensed. Original documentation is also offered under MIT. External tools, firmware and trademarks retain their respective licenses and ownership. This is an independent educational project, not an official Iceman or Proxmark3 project.
+Original code in this repository is MIT-licensed. Original documentation is also offered under MIT. The FURIA Labs name and logo are not covered; see [name and logo](TRADEMARKS.md). External tools, firmware and trademarks retain their respective licenses and ownership. This is an independent educational project, not an official Iceman or Proxmark3 project.
 
 Use only owned equipment or systems covered by explicit authorization.

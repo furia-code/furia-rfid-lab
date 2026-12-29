@@ -53,6 +53,6 @@ Para publicar, consulte [PUBLISH.md](PUBLISH.md). Alterações devem passar por 
 
 ## Licença
 
-Código e documentação originais sob licença MIT. Ferramentas, firmware e marcas de terceiros mantêm suas próprias licenças e titularidade. Projeto educacional independente, sem vínculo oficial com Iceman ou Proxmark3.
+Código e documentação originais sob licença MIT. O nome e o logotipo FURIA Labs não estão incluídos; veja [nome e logotipo](TRADEMARKS.md). Ferramentas, firmware e marcas de terceiros mantêm suas próprias licenças e titularidade. Projeto educacional independente, sem vínculo oficial com Iceman ou Proxmark3.
 
 Utilize exclusivamente equipamentos próprios ou sistemas com autorização explícita.

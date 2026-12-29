@@ -49,4 +49,4 @@ Somente pesquisa autorizada, educação e auditoria defensiva. Não acessa USB, 
 
 Referência: NXP, [MIFARE Classic EV1 1K](https://www.nxp.com/docs/en/data-sheet/MF1S50YYX_V1.pdf), seção 8.7 e tabelas 7–8.
 
-Licença [MIT](LICENSE) para o código original. Sem afiliação à NXP ou ao Proxmark3.
+Licença [MIT](LICENSE) para o código original. O nome e o logotipo FURIA Labs [não estão incluídos](../../TRADEMARKS.md). Sem afiliação à NXP ou ao Proxmark3.
