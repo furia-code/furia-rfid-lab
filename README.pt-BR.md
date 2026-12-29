@@ -35,7 +35,7 @@ Dados do diagnóstico local de 28/12/2026, exceto o LAB-002, cuja data não foi 
 - [Experimentos](05-lab-experiments/): exercícios de laboratório.
 - [Auditorias](06-security-audits/): escopo, autorização e relatórios.
 - [Automação](07-automation/): utilitários originais.
-- [ACL Analyzer](tools/acl-analyzer/README.pt-BR.md): decodificador offline das condições de acesso MIFARE Classic 1K; veja o [LAB-003](05-lab-experiments/LAB-003.pt-BR.md).
+- [ACL Analyzer](tools/acl-analyzer/README.pt-BR.md): decodificador offline das condições de acesso MIFARE Classic 1K, com CLI e interface gráfica local; veja o [LAB-003](05-lab-experiments/LAB-003.pt-BR.md).
 - [Relatórios](08-technical-reports/): índice técnico.
 
 ## Requisitos e primeira sessão
@@ -53,6 +53,6 @@ Para publicar, consulte [PUBLISH.md](PUBLISH.md). Alterações devem passar por 
 
 ## Licença
 
-Código e documentação originais sob licença MIT. Ferramentas, firmware e marcas de terceiros mantêm suas próprias licenças e titularidade. Projeto educacional independente, sem vínculo oficial com Iceman ou Proxmark3.
+Código e documentação originais sob licença MIT. O nome e o logotipo FURIA Labs não estão incluídos; veja [nome e logotipo](TRADEMARKS.md). Ferramentas, firmware e marcas de terceiros mantêm suas próprias licenças e titularidade. Projeto educacional independente, sem vínculo oficial com Iceman ou Proxmark3.
 
 Utilize exclusivamente equipamentos próprios ou sistemas com autorização explícita.

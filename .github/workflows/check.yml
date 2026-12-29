@@ -14,3 +14,4 @@ jobs:
       - run: python -m unittest discover -s tests
       - run: python -m unittest discover -s tests
         working-directory: tools/acl-analyzer
+      - run: node --check tools/acl-analyzer/furia_acl/web/app.js
