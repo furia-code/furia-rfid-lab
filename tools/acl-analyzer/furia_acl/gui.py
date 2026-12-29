@@ -7,12 +7,14 @@ import webbrowser
 
 from . import __version__, analyze, compare
 from .reader import ReaderError, read_card
+from .session import History, UnknownReading
 
 ASSETS = Path(__file__).with_name("web")
 FILES = {"/": ("index.html", "text/html"),
          "/style.css": ("style.css", "text/css"),
          "/app.js": ("app.js", "text/javascript"),
          "/icon.svg": ("icon.svg", "image/svg+xml")}
+API = {"/api/" + name for name in ("analyze", "read", "history", "clear", "reveal", "compare", "export")}
 MAX_BODY = 1024
 MAX_DRAIN = 65536
 
@@ -21,7 +23,8 @@ def build_report(values):
     if not isinstance(values, list) or not 1 <= len(values) <= 2:
         raise ValueError("Enter one or two ACL values.")
     results = [analyze(value) for value in values]
-    report = {"version": __version__, "analyses": results}
+    report = {"version": __version__, "source": "synthetic",
+              "note": "Typed or example values, not read from a card.", "analyses": results}
     if len(results) == 2:
         report["comparison"] = compare(*results)
     return report
@@ -66,12 +69,24 @@ class Handler(BaseHTTPRequestHandler):
         data = self.rfile.read(min(max(size, 0), MAX_DRAIN))
         return data if 0 < size <= MAX_BODY else None
 
-    def _read_card(self):
-        try:
-            report = {"version": __version__, **self.server.read_card()}
-        except ReaderError as exc:
-            return self._json(503, {"error": exc.code})
-        self._json(200, report)
+    def _dispatch(self, payload):
+        """Run the action whose exact set of fields matches the request."""
+        history = self.server.history
+        actions = {
+            ("/api/analyze", ("values",)): lambda values: build_report(values),
+            ("/api/read", ()): lambda: history.read(self.server.read_card),
+            ("/api/history", ()): history.listing,
+            ("/api/clear", ()): lambda: history.clear() or history.listing(),
+            ("/api/reveal", ("reading",)): history.reveal,
+            ("/api/compare", ("a", "b")): history.compare,
+            ("/api/export", ("reading",)): history.export,
+            ("/api/export", ("a", "b")): history.export,
+        }
+        fields = tuple(sorted(payload)) if isinstance(payload, dict) else None
+        action = actions.get((self.path, fields))
+        if not action:
+            raise ValueError("Invalid request.")
+        return action(*(payload[field] for field in fields))
 
     def do_GET(self):
         if not self._local_host():
@@ -86,7 +101,7 @@ class Handler(BaseHTTPRequestHandler):
         origin = f"http://127.0.0.1:{self.server.server_port}"
         if not self._local_host() or self.headers.get("Origin") != origin:
             return self._json(403, {"error": "Same-origin requests only."})
-        if self.path not in ("/api/analyze", "/api/read"):
+        if self.path not in API:
             return self._json(404, {"error": "Not found."})
         if self.headers.get_content_type() != "application/json":
             return self._json(415, {"error": "JSON required."})
@@ -94,19 +109,18 @@ class Handler(BaseHTTPRequestHandler):
             if body is None:
                 raise ValueError("Invalid request size.")
             payload = json.loads(body)
-            if self.path == "/api/read":
-                if payload != {}:
-                    raise ValueError("Invalid request.")
-                return self._read_card()
-            if not isinstance(payload, dict) or set(payload) != {"values"}:
-                raise ValueError("Invalid request.")
-            self._json(200, build_report(payload["values"]))
+            self._json(200, self._dispatch(payload))
+        except ReaderError as exc:
+            self._json(503, {"error": exc.code})
+        except UnknownReading as exc:
+            self._json(404, {"error": str(exc)})
         except (ValueError, UnicodeError) as exc:
             self._json(400, {"error": str(exc)})
 
 
 def make_server(port=0, client=None, reader_port=None):
     server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server.history = History()
     server.read_card = lambda: read_card(client, reader_port)
     return server
 

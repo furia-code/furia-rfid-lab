@@ -1,4 +1,4 @@
-# FURIA ACL Analyzer v0.3.0
+# FURIA ACL Analyzer v0.4.0
 
 CLI Python e interface gráfica local para analisar as condições de acesso MIFARE Classic 1K, digitadas ou lidas de uma tag própria, sem dependências de terceiros. Código original FURIA Labs, licença MIT. [English](README.md).
 
@@ -33,13 +33,19 @@ A interface está em português. Usa HTTP somente neste computador e não faz re
 
 ### Ler um cartão
 
-Com um Proxmark3 conectado e o cliente instalado, clique em **Ler cartão** para ler as condições de acesso dos 16 setores e depois selecione um setor para analisá-lo.
+Com um Proxmark3 conectado e o cliente instalado, clique em **Ler cartão**. A ferramenta mostra UID (mascarado), ATQA, SAK, tecnologia detectada, horário e identificador da leitura. Em MIFARE Classic 1K, também lê as condições de acesso dos 16 setores; selecione um para analisá-lo.
 
 ```sh
 python -m furia_acl.gui --client /caminho/para/proxmark3
 ```
 
-Somente leitura: tenta apenas a chave padrão de fábrica, nunca grava e não mostra nem salva o identificador, as chaves ou os dados dos blocos. Veja a configuração e os limites em [leitura de cartão](docs/CARD-READING.md), em inglês.
+- **Histórico:** até 20 leituras, só na memória. Marque duas para comparar os setores.
+- **Mudanças de UID** são indicadas, mas um UID pode ser copiado: UIDs iguais não provam que o cartão é o mesmo nem que é autêntico.
+- **Dados físicos e sintéticos** são identificados e ficam separados.
+- **Relatórios de cartão exportados são anônimos:** sem UID, identificador da leitura, data ou horário.
+- **Uma leitura com falha** remove o resultado anterior da tela.
+
+Somente leitura: tenta apenas a chave padrão de fábrica, nunca grava e nunca mostra nem salva chaves ou dados dos blocos. Veja a configuração e os limites em [leitura de cartão](docs/CARD-READING.md), em inglês.
 
 ## Interpretação
 

@@ -1,4 +1,4 @@
-# FURIA ACL Analyzer v0.3.0
+# FURIA ACL Analyzer v0.4.0
 
 Dependency-free Python CLI and local graphical interface for inspecting MIFARE Classic 1K access conditions, typed in or read from an owned tag. Original FURIA Labs code, MIT licensed. [Português](README.pt-BR.md).
 
@@ -33,13 +33,19 @@ The interface is in Portuguese. It uses HTTP on this computer only and makes no 
 
 ### Read a card
 
-With a Proxmark3 connected and its client installed, click **Ler cartão** to read the access conditions of all 16 sectors, then select a sector to inspect it.
+With a Proxmark3 connected and its client installed, click **Ler cartão**. The tool shows the UID (masked), ATQA, SAK, detected technology, time and reading ID. On MIFARE Classic 1K it also reads the access conditions of all 16 sectors; select one to inspect it.
 
 ```sh
 python -m furia_acl.gui --client /path/to/proxmark3
 ```
 
-Reading only: it tries just the factory default key, never writes, and does not show or save the identifier, keys or block data. See [card reading](docs/CARD-READING.md) for setup and limits.
+- **History:** up to 20 readings, in memory only. Select two to compare their sectors.
+- **UID changes** are reported, but a UID can be copied: a match does not prove that a card is the same or authentic.
+- **Physical and synthetic data** are labelled and kept apart.
+- **Exported card reports are anonymized:** no UID, reading ID, date or time.
+- **A failed reading** removes the previous result from the screen.
+
+Reading only: it tries just the factory default key, never writes, and never shows or saves keys or block data. See [card reading](docs/CARD-READING.md) for setup and limits.
 
 ## What the report means
 

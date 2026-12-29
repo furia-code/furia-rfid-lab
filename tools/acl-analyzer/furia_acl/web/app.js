@@ -1,6 +1,9 @@
 "use strict";
 const $ = id => document.getElementById(id);
 let report = null;
+let exportBody = null; // Physical results are exported, anonymized, by the local server.
+let current = null;
+let selected = [];
 let mode = "nominal";
 let generation = 0;
 const labels = {read:"Leitura",write:"Escrita",increment:"Incremento",decrement_transfer_restore:"Dec./transf./rest.",
@@ -23,6 +26,8 @@ function setMessage(text, error=false) {
 }
 function clear() {
   report = null;
+  exportBody = null;
+  $("origin").hidden = true;
   $("results").replaceChildren();
   $("table").replaceChildren();
   $("warnings").replaceChildren();
@@ -128,6 +133,10 @@ function render() {
   const seen = new Set(report.analyses.flatMap(a=>a.warnings));
   $("warnings").replaceChildren(...Array.from(seen,w=>el("li","",warnings[w] || w)));
   $("notes").hidden = !seen.size;
+  const physical = Boolean(exportBody);
+  $("origin").replaceChildren(el("span","source " + (physical ? "physical" : "synthetic"),physical ? "FÍSICO" : "SINTÉTICO"),
+    " " + (physical ? "Dados lidos de um cartão." : "Valores digitados ou de exemplo, não lidos de um cartão."));
+  $("origin").hidden = false;
   $("export").disabled = false;
 }
 const readErrors = {
@@ -136,54 +145,202 @@ const readErrors = {
   no_response:"O Proxmark3 não respondeu. Feche outros programas que o usem e tente de novo.",
   timeout:"A leitura demorou demais. Reconecte o Proxmark3 e tente de novo.",
   no_card:"Nenhum cartão encontrado. Encoste o cartão na antena e tente de novo.",
-  unsupported:"Este cartão não é um MIFARE Classic 1K compatível. Nenhuma chave foi tentada.",
+  card_removed:"O cartão saiu da antena durante a leitura. O resultado foi descartado.",
+  card_changed:"O cartão mudou durante a leitura. O resultado foi descartado.",
+  internal:"Falha inesperada na leitura. O resultado foi descartado.",
   busy:"Já existe uma leitura em andamento."
 };
-function setReadMessage(text, error=false) {
-  $("readmessage").textContent = text;
-  $("readmessage").className = error ? "error" : "";
+const families = {
+  classic_1k:"Compatível com MIFARE Classic 1K",classic_4k:"Compatível com MIFARE Classic 4K",mini:"Compatível com MIFARE Mini",
+  ultralight_ntag:"Possível MIFARE Ultralight ou NTAG",iso14443_4:"Cartão ISO 14443-4, tipo não determinado",unknown:"Não determinada"
+};
+const offline = "Servidor local indisponível. Abra novamente a ferramenta.";
+async function post(path, body) {
+  let response;
+  let data;
+  try {
+    response = await fetch("/api/" + path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+    data = await response.json();
+  } catch {
+    throw new Error(offline);
+  }
+  if (response.ok) return data;
+  throw new Error(response.status===404 ? "Esta leitura não está mais disponível. Leia o cartão novamente." :
+    readErrors[data.error] || "Não foi possível concluir a operação.");
 }
-function selectSector(button, item) {
-  document.querySelectorAll(".sector").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
-  $("a").value = item.analysis.acl;
-  $("b").value = "";
-  run("Setor " + item.sector + " do cartão lido.");
+function setStatus(id, text, error=false) {
+  $(id).textContent = text;
+  $(id).className = error ? "error" : "";
 }
-function renderSectors(data) {
-  const buttons = data.sectors.map(item=>{
-    const valid = item.read && item.analysis.valid;
-    const button = el("button","sector" + (valid ? "" : " bad"));
-    button.type = "button";
-    button.disabled = !item.read;
-    button.setAttribute("aria-pressed","false");
-    button.append(el("small","","Setor " + item.sector), el("b","",item.read ? item.analysis.acl : "não lido"));
-    if (item.read) button.addEventListener("click",()=>selectSector(button,item));
-    return button;
-  });
+function setReadMessage(text, error=false) { setStatus("readmessage",text,error); }
+function clearComparison() {
+  $("comparison").replaceChildren();
+  setStatus("comparemessage","");
+}
+function clearPhysical() {
+  current = null;
+  $("identity").hidden = true;
+  for (const id of ["technology","uid","atqa","sak","readingid","readingtime","uidchange"]) $(id).textContent = "";
+  $("sectors").replaceChildren();
+  clearComparison();
+}
+const clock = time => new Date(time).toLocaleString("pt-BR");
+function hideUid() {
+  $("uid").textContent = current ? current.uid.masked : "";
+  $("reveal").textContent = "Mostrar";
+}
+function describeUid(data) {
+  if (data.uid.possibly_random) return "UID possivelmente aleatório: pode mudar a cada leitura, então a comparação é inconclusiva.";
+  const change = data.uid_change;
+  if (change.status==="first") return "Primeira leitura identificada desta sessão.";
+  if (change.status==="same") return "Mesmo UID da leitura " + change.previous + ". Isso não prova que seja o mesmo cartão.";
+  if (change.status==="different") return "UID diferente do da leitura " + change.previous + ".";
+  return "Comparação de UID com a leitura " + change.previous + " inconclusiva.";
+}
+function showPhysical(button, analyses, comparison, body, message) {
+  generation++;
+  deselectSectors();
+  button.setAttribute("aria-pressed","true");
+  clear();
+  report = {source:"physical",analyses};
+  if (comparison) report.comparison = comparison;
+  exportBody = body;
+  setMessage(message);
+  render();
+}
+function sectorButton(sector, text, bad, disabled, action) {
+  const button = el("button","sector" + (bad ? " bad" : ""));
+  button.type = "button";
+  button.disabled = disabled;
+  button.setAttribute("aria-pressed","false");
+  button.append(el("small","","Setor " + sector),el("b","",text));
+  button.addEventListener("click",()=>{action(button);$("origin").scrollIntoView({block:"start"});});
+  return button;
+}
+function renderReading(data) {
+  current = data;
+  $("technology").textContent = (families[data.technology.code] || families.unknown) + " · " + data.technology.protocol;
+  $("atqa").textContent = data.atqa;
+  $("sak").textContent = data.sak;
+  $("readingid").textContent = data.id;
+  $("readingtime").textContent = clock(data.time);
+  $("uidchange").textContent = describeUid(data);
+  hideUid();
+  $("identity").hidden = false;
+  if (!data.sectors.length) {
+    setReadMessage("Cartão identificado. A leitura de setores só existe para MIFARE Classic 1K; nenhuma chave foi tentada.");
+    return;
+  }
+  const show = (button,item) => showPhysical(button,[item.analysis],null,{reading:data.id},"Setor " + item.sector + " do cartão lido.");
+  const buttons = data.sectors.map(item=>sectorButton(item.sector,item.read ? item.analysis.acl : "não lido",
+    !item.read || !item.analysis.valid,!item.read,button=>show(button,item)));
   $("sectors").replaceChildren(...buttons);
   const read = data.sectors.filter(item=>item.read);
   const kinds = new Set(read.map(item=>item.analysis.acl)).size;
-  setReadMessage("Compatível com MIFARE Classic 1K · " + read.length + " de 16 setores lidos" +
-    (read.length ? " · " + (kinds===1 ? "mesma configuração em todos os lidos" : kinds + " configurações diferentes") + ". Clique em um setor para ver as permissões." : ". A chave padrão não foi aceita ou o cartão saiu da antena."));
-  if (read.length) selectSector(buttons[read[0].sector],read[0]);
+  setReadMessage(read.length + " de 16 setores lidos" +
+    (read.length ? " · " + (kinds===1 ? "mesma configuração em todos os lidos" : kinds + " configurações diferentes") + ". Clique em um setor para ver as permissões." : ". A chave padrão não foi aceita ou houve falha de comunicação."));
+  if (read.length) show(buttons[read[0].sector],read[0]);
+}
+function renderHistory(entries) {
+  selected = selected.filter(id=>entries.some(e=>e.ok && e.id===id));
+  $("entries").replaceChildren(...entries.map(entry=>{
+    const row = el("tr",entry.ok ? "" : "failed");
+    const pick = el("td");
+    if (entry.ok) {
+      const box = el("input");
+      box.type = "checkbox";
+      box.checked = selected.includes(entry.id);
+      box.setAttribute("aria-label","Selecionar leitura " + entry.id);
+      box.addEventListener("change",()=>{
+        selected = selected.filter(id=>id!==entry.id);
+        if (box.checked) selected.push(entry.id);
+        if (selected.length>2) selected.shift();
+        document.querySelectorAll("#entries input").forEach(b=>{b.checked=selected.includes(b.dataset.id);});
+        $("compare").disabled = selected.length!==2;
+      });
+      box.dataset.id = entry.id;
+      pick.append(box);
+    }
+    row.append(pick,el("td","",clock(entry.time)),el("td","code",entry.id));
+    if (entry.ok)
+      row.append(el("td","",families[entry.technology.code] || families.unknown),
+        el("td","",entry.uid.possibly_random ? "possivelmente aleatório" : "UID nº " + entry.uid_group),
+        el("td","",entry.technology.code==="classic_1k" ? entry.sectors_read + " de 16" : "—"));
+    else {
+      const cell = el("td","",readErrors[entry.error] || readErrors.internal);
+      cell.colSpan = 3;
+      row.append(cell);
+    }
+    return row;
+  }));
+  $("history").hidden = !entries.length;
+  $("compare").disabled = selected.length!==2;
+}
+async function refreshHistory() {
+  try { renderHistory((await post("history",{})).entries); }
+  catch (error) { setStatus("comparemessage",error.message,true); }
 }
 $("read").addEventListener("click",async()=>{
-  $("read").disabled = true;
-  $("sectors").replaceChildren();
+  $("read").disabled = $("compare").disabled = $("clearhistory").disabled = true;
   generation++;
   clear();
+  clearPhysical();
   setMessage("");
   setReadMessage("Lendo... mantenha o cartão parado.");
   try {
-    const response = await fetch("/api/read",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
-    const data = await response.json();
-    if (!response.ok) throw new Error(readErrors[data.error] || "Não foi possível ler o cartão.");
-    renderSectors(data);
+    renderReading(await post("read",{}));
   } catch (error) {
-    setReadMessage(error instanceof TypeError ? "Servidor local indisponível. Abra novamente a ferramenta." : error.message,true);
-  } finally {
-    $("read").disabled = false;
+    clear();
+    clearPhysical();
+    setReadMessage(error.message,true);
   }
+  await refreshHistory();
+  $("read").disabled = $("clearhistory").disabled = false;
+});
+$("reveal").addEventListener("click",async()=>{
+  if (!current) return;
+  if ($("reveal").textContent==="Ocultar") return hideUid();
+  const own = current;
+  try {
+    const {uid} = await post("reveal",{reading:own.id});
+    if (current!==own) return;
+    $("uid").textContent = uid;
+    $("reveal").textContent = "Ocultar";
+  } catch (error) {
+    if (current===own) setReadMessage(error.message,true);
+  }
+});
+$("compare").addEventListener("click",async()=>{
+  const [a,b] = selected;
+  const own = ++generation;
+  clear();
+  setMessage("");
+  deselectSectors();
+  clearComparison();
+  try {
+    const data = await post("compare",{a,b});
+    if (own!==generation) return;
+    const relation = {same:"Mesmo UID, o que não prova que seja o mesmo cartão",different:"UIDs diferentes",inconclusive:"Comparação de UID inconclusiva"}[data.uid_relation];
+    const count = status => data.sectors.filter(s=>s.status===status).length;
+    setStatus("comparemessage","A = " + a + " · B = " + b + " · " + relation + ". " + (data.sectors.length ?
+      count("same") + " setores iguais, " + count("different") + " diferentes, " + count("not_comparable") + " não comparáveis. Clique em um setor para ver A e B." :
+      "Pelo menos uma das leituras não tem setores para comparar."));
+    const names = {same:"igual",different:"diferente",not_comparable:"N/D"};
+    $("comparison").replaceChildren(...data.sectors.map(s=>sectorButton(s.sector,names[s.status],s.status==="different",
+      s.analyses.some(x=>!x),button=>showPhysical(button,s.analyses,s.comparison,{a,b},"Setor " + s.sector + " · A = " + a + " · B = " + b))));
+  } catch (error) {
+    if (own===generation) setStatus("comparemessage",error.message,true);
+  }
+});
+$("clearhistory").addEventListener("click",async()=>{
+  try {
+    renderHistory((await post("clear",{})).entries);
+    generation++;
+    clear();
+    clearPhysical();
+    setMessage("");
+    setReadMessage("Histórico apagado da memória.");
+  } catch (error) { setStatus("comparemessage",error.message,true); }
 });
 function deselectSectors() {
   document.querySelectorAll(".sector").forEach(b=>b.setAttribute("aria-pressed","false"));
@@ -224,13 +381,20 @@ for (const [id,value] of [["nominal","nominal"],["adjusted","authentication_adju
     renderTables();
   });
 }
-$("export").addEventListener("click",()=>{
+$("export").addEventListener("click",async()=>{
   if (!report) return;
-  const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)+"\n"],{type:"application/json"}));
+  const body = exportBody;
+  let data = report;
+  if (body) {
+    try { data = await post("export",body); }
+    catch (error) { return setMessage(error.message,true); }
+  }
+  const url=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)+"\n"],{type:"application/json"}));
   const link=el("a");
   link.href=url;
-  link.download="furia-acl-report.json";
+  link.download=body ? "furia-acl-physical-anonymized.json" : "furia-acl-synthetic.json";
   document.body.append(link);link.click();link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
+refreshHistory();
 run();

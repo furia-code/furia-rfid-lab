@@ -1,4 +1,4 @@
 """MIFARE Classic access-condition analysis."""
 from .core import analyze, compare
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
