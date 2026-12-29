@@ -13,7 +13,7 @@ Date: 2026-12-29. Host: Windows 11. The GUI was added to the merged v0.1.0 engin
 
 ## Fixed during integration
 
-- On Windows, some rejected requests lost their connection before the error reply (2 of 300 in a probe). The server now reads up to 64 KiB of the body before replying: 2,000 rejected requests of up to 60,000 bytes all received a reply. Much larger requests can still be cut off; the interface never sends them.
+- On Windows, some rejected requests lost their connection before the error reply (2 of 300 in a probe). The server now reads up to 64 KiB of the body before replying: 2,000 rejected requests of up to 60,000 bytes all received a reply. Much larger requests can still be cut off; the interface never sends them. Later stress runs showed rare stalls with 60,000-byte requests on the Windows test host, about 1 in 2,000. A minimal server without this code stalled in the same way, and small requests like those of the interface did not. The regression test therefore uses 4,096 bytes.
 - Idle connections are dropped after 10 seconds.
 - On narrow screens, permission pairs no longer wrap and the space between cards is even.
 

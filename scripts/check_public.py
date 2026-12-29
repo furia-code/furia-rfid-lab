@@ -22,6 +22,7 @@ docs/AI_PROJECT_RULES.md
 docs/ARCHITECTURE.md
 docs/TEST_STRATEGY.md
 docs/decisions/001-public-evidence.md
+docs/decisions/002-read-only-card-access.md
 01-hardware/README.md
 02-firmware-recovery/README.md
 02-firmware-recovery/CASE-001.md
@@ -44,6 +45,7 @@ tools/acl-analyzer/.gitignore
 tools/acl-analyzer/LICENSE
 tools/acl-analyzer/README.md
 tools/acl-analyzer/README.pt-BR.md
+tools/acl-analyzer/docs/CARD-READING.md
 tools/acl-analyzer/docs/GUI-PLAN.md
 tools/acl-analyzer/docs/GUI-VALIDATION.md
 tools/acl-analyzer/docs/VALIDATION.md
@@ -51,6 +53,7 @@ tools/acl-analyzer/furia_acl/__init__.py
 tools/acl-analyzer/furia_acl/__main__.py
 tools/acl-analyzer/furia_acl/core.py
 tools/acl-analyzer/furia_acl/gui.py
+tools/acl-analyzer/furia_acl/reader.py
 tools/acl-analyzer/furia_acl/web/app.js
 tools/acl-analyzer/furia_acl/web/icon.svg
 tools/acl-analyzer/furia_acl/web/index.html
@@ -59,6 +62,7 @@ tools/acl-analyzer/start-gui.cmd
 tools/acl-analyzer/tests/browser_smoke.py
 tools/acl-analyzer/tests/test_acl.py
 tools/acl-analyzer/tests/test_gui.py
+tools/acl-analyzer/tests/test_reader.py
 """.strip().splitlines())
 
 PATTERNS = {

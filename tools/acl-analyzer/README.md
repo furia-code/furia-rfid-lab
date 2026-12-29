@@ -1,6 +1,6 @@
-# FURIA ACL Analyzer v0.2.0
+# FURIA ACL Analyzer v0.3.0
 
-Offline, dependency-free Python CLI and local graphical interface for inspecting three MIFARE Classic 1K access-condition bytes. Original FURIA Labs code, MIT licensed. [Português](README.pt-BR.md).
+Dependency-free Python CLI and local graphical interface for inspecting MIFARE Classic 1K access conditions, typed in or read from an owned tag. Original FURIA Labs code, MIT licensed. [Português](README.pt-BR.md).
 
 ## Quick start
 
@@ -31,6 +31,16 @@ On Windows you can also double-click `start-gui.cmd`. The browser opens on `127.
 
 The interface is in Portuguese. It uses HTTP on this computer only and makes no external request; the GitHub link opens only if clicked. See the [GUI plan](docs/GUI-PLAN.md) and [GUI validation](docs/GUI-VALIDATION.md).
 
+### Read a card
+
+With a Proxmark3 connected and its client installed, click **Ler cartão** to read the access conditions of all 16 sectors, then select a sector to inspect it.
+
+```sh
+python -m furia_acl.gui --client /path/to/proxmark3
+```
+
+Reading only: it tries just the factory default key, never writes, and does not show or save the identifier, keys or block data. See [card reading](docs/CARD-READING.md) for setup and limits.
+
 ## What the report means
 
 The report includes the 24 bits, complement checks, the four relative block conditions C1/C2/C3, permission roles and optional comparison. A/B represents authentication roles, not key material. AB means either role; a dash means denied. Nominal rights are derived from the specification; adjusted rights remove B when Key B is readable in the trailer. Invalid complement bits suppress all permission conclusions. The absolute manufacturer block 0 is subject to additional read-only rules; this tool does not receive a sector address. Value operations require the appropriate block format.
@@ -47,7 +57,7 @@ Only offline decoding was compared with PM3 client output; no card was modified 
 
 ## Scope and ethics
 
-Authorized research, education and defensive review only. No serial/USB interface, external network access, card authentication, key recovery, cloning, tag writing, firmware dumps or live credential handling. Use synthetic access bytes; do not publish private lab evidence or real credential material. Not a certification tool: clone behavior, card state and sector-specific restrictions are outside scope.
+Authorized research, education and defensive review only. Card access is optional, read-only and limited to the factory default key. No external network access, key recovery, cloning, tag writing, firmware dumps or live credential handling. Use synthetic access bytes; do not publish private lab evidence or real credential material. Not a certification tool: clone behavior, card state and sector-specific restrictions are outside scope.
 
 Reference: NXP, [MIFARE Classic EV1 1K, MF1S50yyX/V1](https://www.nxp.com/docs/en/data-sheet/MF1S50YYX_V1.pdf), section 8.7, access-bit layout and tables 7–8.
 

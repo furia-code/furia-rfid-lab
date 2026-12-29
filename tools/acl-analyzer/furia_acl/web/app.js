@@ -9,7 +9,7 @@ const warnings = {
   "Invalid complementary bits. No permissions inferred.":"Redundância inválida. Nenhuma permissão inferida.",
   "Readable Key B is not an authentication role in this sector.":"A chave B legível não pode ser usada como papel de autenticação neste setor.",
   "Manufacturer block (absolute block 0) has additional read-only restrictions.":"O bloco absoluto 0 (fabricante) tem restrições adicionais de somente leitura.",
-  "Value operations also require appropriate block format. No physical tag verified.":"Operações de valor requerem formato de bloco apropriado. Nenhuma tag física foi verificada."
+  "Value operations also require appropriate block format. No physical tag verified.":"Operações de valor requerem formato de bloco apropriado. O comportamento real da tag não foi testado."
 };
 function el(tag, cls, value) {
   const node = document.createElement(tag);
@@ -130,7 +130,65 @@ function render() {
   $("notes").hidden = !seen.size;
   $("export").disabled = false;
 }
-async function run() {
+const readErrors = {
+  client_missing:"Cliente do Proxmark3 não encontrado. Veja a configuração no README.",
+  port_missing:"Proxmark3 não encontrado. Confira o cabo USB.",
+  no_response:"O Proxmark3 não respondeu. Feche outros programas que o usem e tente de novo.",
+  timeout:"A leitura demorou demais. Reconecte o Proxmark3 e tente de novo.",
+  no_card:"Nenhum cartão encontrado. Encoste o cartão na antena e tente de novo.",
+  unsupported:"Este cartão não é um MIFARE Classic 1K compatível. Nenhuma chave foi tentada.",
+  busy:"Já existe uma leitura em andamento."
+};
+function setReadMessage(text, error=false) {
+  $("readmessage").textContent = text;
+  $("readmessage").className = error ? "error" : "";
+}
+function selectSector(button, item) {
+  document.querySelectorAll(".sector").forEach(b=>b.setAttribute("aria-pressed",String(b===button)));
+  $("a").value = item.analysis.acl;
+  $("b").value = "";
+  run("Setor " + item.sector + " do cartão lido.");
+}
+function renderSectors(data) {
+  const buttons = data.sectors.map(item=>{
+    const valid = item.read && item.analysis.valid;
+    const button = el("button","sector" + (valid ? "" : " bad"));
+    button.type = "button";
+    button.disabled = !item.read;
+    button.setAttribute("aria-pressed","false");
+    button.append(el("small","","Setor " + item.sector), el("b","",item.read ? item.analysis.acl : "não lido"));
+    if (item.read) button.addEventListener("click",()=>selectSector(button,item));
+    return button;
+  });
+  $("sectors").replaceChildren(...buttons);
+  const read = data.sectors.filter(item=>item.read);
+  const kinds = new Set(read.map(item=>item.analysis.acl)).size;
+  setReadMessage("Compatível com MIFARE Classic 1K · " + read.length + " de 16 setores lidos" +
+    (read.length ? " · " + (kinds===1 ? "mesma configuração em todos os lidos" : kinds + " configurações diferentes") + ". Clique em um setor para ver as permissões." : ". A chave padrão não foi aceita ou o cartão saiu da antena."));
+  if (read.length) selectSector(buttons[read[0].sector],read[0]);
+}
+$("read").addEventListener("click",async()=>{
+  $("read").disabled = true;
+  $("sectors").replaceChildren();
+  generation++;
+  clear();
+  setMessage("");
+  setReadMessage("Lendo... mantenha o cartão parado.");
+  try {
+    const response = await fetch("/api/read",{method:"POST",headers:{"Content-Type":"application/json"},body:"{}"});
+    const data = await response.json();
+    if (!response.ok) throw new Error(readErrors[data.error] || "Não foi possível ler o cartão.");
+    renderSectors(data);
+  } catch (error) {
+    setReadMessage(error instanceof TypeError ? "Servidor local indisponível. Abra novamente a ferramenta." : error.message,true);
+  } finally {
+    $("read").disabled = false;
+  }
+});
+function deselectSectors() {
+  document.querySelectorAll(".sector").forEach(b=>b.setAttribute("aria-pressed","false"));
+}
+async function run(doneMessage="") {
   const own = ++generation;
   clear();
   setMessage("Analisando...");
@@ -142,7 +200,7 @@ async function run() {
     if (own !== generation) return;
     if (!response.ok) throw new Error("Formato inválido. Informe exatamente três bytes hexadecimais, por exemplo FF0780.");
     report = data;
-    setMessage("");
+    setMessage(doneMessage);
     render();
   } catch (error) {
     if (own !== generation) return;
@@ -150,11 +208,12 @@ async function run() {
     setMessage(error instanceof TypeError ? "Servidor local indisponível. Abra novamente a ferramenta." : error.message,true);
   }
 }
-$("form").addEventListener("submit", e=>{e.preventDefault();run();});
-for (const id of ["a","b"]) $(id).addEventListener("input",()=>{generation++;clear();setMessage("Entradas alteradas. Clique em Analisar.");});
+$("form").addEventListener("submit", e=>{e.preventDefault();deselectSectors();run();});
+for (const id of ["a","b"]) $(id).addEventListener("input",()=>{generation++;clear();deselectSectors();setMessage("Entradas alteradas. Clique em Analisar.");});
 document.querySelectorAll("[data-a]").forEach(button=>button.addEventListener("click",()=>{
   $("a").value=button.dataset.a;
   $("b").value=button.dataset.b;
+  deselectSectors();
   run();
 }));
 for (const [id,value] of [["nominal","nominal"],["adjusted","authentication_adjusted"]]) {
