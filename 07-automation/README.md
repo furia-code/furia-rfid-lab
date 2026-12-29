@@ -1,3 +1,6 @@
 # Automation / Automação
 
-Original reporting and inventory helpers are planned. The current repository includes only public-content validation and a publication helper in [scripts](../scripts/). No firmware flashing or credential handling is automated.
+- [FURIA ACL Analyzer](../tools/acl-analyzer/README.md): offline decoder for MIFARE Classic 1K access conditions. / [Decodificador offline](../tools/acl-analyzer/README.pt-BR.md) das condições de acesso MIFARE Classic 1K.
+- [Scripts](../scripts/): public-content validation and a publication helper. / Validação de conteúdo público e apoio à publicação.
+
+Original reporting and inventory helpers are still planned. No firmware flashing or credential handling is automated.

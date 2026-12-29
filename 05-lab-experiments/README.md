@@ -4,6 +4,7 @@
 |---|---|
 | LAB-001 — Baseline validation (below) | Completed with limitations |
 | LAB-002 — MIFARE Classic identification and RF range ([EN](LAB-002.md) · [PT-BR](LAB-002.pt-BR.md)) | Completed with limitations |
+| LAB-003 — Offline access-condition decoding ([EN](LAB-003.md) · [PT-BR](LAB-003.pt-BR.md)) | Completed with limitations; software only |
 
 ## LAB-001 — Baseline validation (completed with limitations)
 

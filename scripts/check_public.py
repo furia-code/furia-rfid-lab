@@ -30,6 +30,8 @@ docs/decisions/001-public-evidence.md
 05-lab-experiments/README.md
 05-lab-experiments/LAB-002.md
 05-lab-experiments/LAB-002.pt-BR.md
+05-lab-experiments/LAB-003.md
+05-lab-experiments/LAB-003.pt-BR.md
 06-security-audits/README.md
 07-automation/README.md
 08-technical-reports/README.md
@@ -37,6 +39,15 @@ assets/README.md
 scripts/check_public.py
 scripts/publish.py
 tests/test_public.py
+tools/acl-analyzer/.gitignore
+tools/acl-analyzer/LICENSE
+tools/acl-analyzer/README.md
+tools/acl-analyzer/README.pt-BR.md
+tools/acl-analyzer/docs/VALIDATION.md
+tools/acl-analyzer/furia_acl/__init__.py
+tools/acl-analyzer/furia_acl/__main__.py
+tools/acl-analyzer/furia_acl/core.py
+tools/acl-analyzer/tests/test_acl.py
 """.strip().splitlines())
 
 PATTERNS = {
