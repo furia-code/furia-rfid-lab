@@ -16,6 +16,7 @@ try:
         page.goto(f"http://127.0.0.1:{server.server_port}/")
         page.locator(".result").nth(1).wait_for()
         assert page.locator(".bit").count()==48
+        assert page.locator(".mark").evaluate("i => i.complete && i.naturalWidth > 0")
         assert page.locator(".status").all_text_contents()==["VÁLIDA","VÁLIDA"]
         page.locator(".bit").first.click()
         assert page.locator(".bit.selected").count()==2

@@ -10,7 +10,8 @@ from . import __version__, analyze, compare
 ASSETS = Path(__file__).with_name("web")
 FILES = {"/": ("index.html", "text/html"),
          "/style.css": ("style.css", "text/css"),
-         "/app.js": ("app.js", "text/javascript")}
+         "/app.js": ("app.js", "text/javascript"),
+         "/icon.svg": ("icon.svg", "image/svg+xml")}
 MAX_BODY = 1024
 MAX_DRAIN = 65536
 
@@ -41,7 +42,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("X-Frame-Options", "DENY")
         self.send_header("Content-Security-Policy",
                          "default-src 'none'; script-src 'self'; style-src 'self'; "
-                         "connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+                         "img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
         self.end_headers()
         self.wfile.write(body)
 

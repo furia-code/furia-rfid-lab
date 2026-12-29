@@ -5,7 +5,7 @@ Date: 2026-12-29. Host: Windows 11. The GUI was added to the merged v0.1.0 engin
 ## Actual checks
 
 - 23 Python tests passed on Windows with Python 3.10, 3.12, 3.13 and 3.14: 12 existing tests, 8 supplied GUI/HTTP tests and 3 added during integration.
-- `tests/browser_smoke.py` passed in headless Chromium, Google Chrome and Microsoft Edge: initial comparison, bit pairs, adjusted view, JSON download, invalid and malformed input, and a 390-pixel-wide layout.
+- `tests/browser_smoke.py` passed in headless Chromium, Google Chrome and Microsoft Edge: logo, initial comparison, bit pairs, adjusted view, JSON download, invalid and malformed input, and a 390-pixel-wide layout.
 - For inputs covering all 8 conditions, the 288 permission cells shown in both modes matched the engine. All 24 bit pairs were complementary in each of those inputs.
 - The page made no request outside 127.0.0.1 during the checks.
 - `start-gui.cmd` started the server from a folder whose name has spaces and an accent. The server listened on 127.0.0.1 only and answered an analysis request.

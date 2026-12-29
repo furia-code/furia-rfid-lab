@@ -49,7 +49,7 @@ class HttpTests(unittest.TestCase):
             conn.close()
 
     def test_static_and_csp(self):
-        for path in ("/", "/app.js", "/style.css"):
+        for path in ("/", "/app.js", "/style.css", "/icon.svg"):
             status, body, headers = self.request("GET", path)
             self.assertEqual(status, 200)
             self.assertTrue(body)

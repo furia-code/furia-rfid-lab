@@ -51,6 +51,7 @@ tools/acl-analyzer/furia_acl/__main__.py
 tools/acl-analyzer/furia_acl/core.py
 tools/acl-analyzer/furia_acl/gui.py
 tools/acl-analyzer/furia_acl/web/app.js
+tools/acl-analyzer/furia_acl/web/icon.svg
 tools/acl-analyzer/furia_acl/web/index.html
 tools/acl-analyzer/furia_acl/web/style.css
 tools/acl-analyzer/start-gui.cmd
