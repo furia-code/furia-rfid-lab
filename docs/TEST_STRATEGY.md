@@ -14,6 +14,8 @@ python3 -m unittest discover -s tests
 node --check furia_acl/web/app.js
 ```
 
+Automated tests never use a reader or card. Card reading was checked by hand; see [card reading](../tools/acl-analyzer/docs/CARD-READING.md).
+
 The browser check is optional and runs outside CI; see [GUI validation](../tools/acl-analyzer/docs/GUI-VALIDATION.md).
 
 The unit tests exercise allowed content, unexpected binary files, private paths, raw identifiers and token patterns. GitHub Actions runs the same checks on pushes and pull requests. The scanner is only a safeguard, not proof that data is safe: for example, it cannot tell a compact unlabelled identifier from a commit hash. Manually review each file.

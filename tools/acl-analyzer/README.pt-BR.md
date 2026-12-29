@@ -1,6 +1,6 @@
-# FURIA ACL Analyzer v0.2.0
+# FURIA ACL Analyzer v0.3.0
 
-CLI Python offline e interface gráfica local para analisar os três bytes de controle de acesso MIFARE Classic 1K, sem dependências de terceiros. Código original FURIA Labs, licença MIT. [English](README.md).
+CLI Python e interface gráfica local para analisar as condições de acesso MIFARE Classic 1K, digitadas ou lidas de uma tag própria, sem dependências de terceiros. Código original FURIA Labs, licença MIT. [English](README.md).
 
 ## Uso
 
@@ -31,6 +31,16 @@ No Windows, você também pode dar dois cliques em `start-gui.cmd`. O navegador 
 
 A interface está em português. Usa HTTP somente neste computador e não faz requisições externas; o link do GitHub só abre se for clicado. Consulte o [plano](docs/GUI-PLAN.md) e a [validação da interface](docs/GUI-VALIDATION.md), em inglês.
 
+### Ler um cartão
+
+Com um Proxmark3 conectado e o cliente instalado, clique em **Ler cartão** para ler as condições de acesso dos 16 setores e depois selecione um setor para analisá-lo.
+
+```sh
+python -m furia_acl.gui --client /caminho/para/proxmark3
+```
+
+Somente leitura: tenta apenas a chave padrão de fábrica, nunca grava e não mostra nem salva o identificador, as chaves ou os dados dos blocos. Veja a configuração e os limites em [leitura de cartão](docs/CARD-READING.md), em inglês.
+
 ## Interpretação
 
 Exibe os 24 bits, valida a redundância, decodifica C1/C2/C3 dos quatro blocos relativos ao setor e apresenta as permissões nominais e ajustadas ao uso das chaves como papéis de autenticação. AB significa A ou B; hífen significa não permitido. Se a chave B for legível no sector trailer, não é utilizável como papel de autenticação nesse setor, conforme a especificação. O bloco de fabricante absoluto 0 tem restrições adicionais; a ferramenta não recebe endereço de setor. Operações de valor dependem do formato do bloco.
@@ -45,7 +55,7 @@ O caso inválido gera um aviso no PM3, que ainda mostra direitos nominais. O ana
 
 ## Escopo e ética
 
-Somente pesquisa autorizada, educação e auditoria defensiva. Não acessa USB, serial ou rede externa, nem realiza escrita, clonagem, autenticação, recuperação de chaves ou leitura de credenciais. Use exemplos sintéticos. Não publique dados privados. Não certifica a segurança de cartões nem o comportamento de clones.
+Somente pesquisa autorizada, educação e auditoria defensiva. O acesso ao cartão é opcional, somente leitura e limitado à chave padrão de fábrica. Não acessa a rede externa nem realiza escrita, clonagem ou recuperação de chaves. Use exemplos sintéticos. Não publique dados privados. Não certifica a segurança de cartões nem o comportamento de clones.
 
 Referência: NXP, [MIFARE Classic EV1 1K](https://www.nxp.com/docs/en/data-sheet/MF1S50YYX_V1.pdf), seção 8.7 e tabelas 7–8.
 

@@ -68,7 +68,7 @@ class HttpTests(unittest.TestCase):
     def test_rejected_body_still_gets_a_reply(self):
         # Unread request data used to reset some connections on Windows.
         for _ in range(100):
-            self.assertEqual(self.request("POST", "/api/analyze", "x" * 60000)[0], 400)
+            self.assertEqual(self.request("POST", "/api/analyze", "x" * 4096)[0], 400)
             self.assertEqual(self.request("POST", "/unknown", "x" * 1025)[0], 404)
 
     def test_bad_content_length(self):

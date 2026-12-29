@@ -3,6 +3,11 @@ import json, os, threading
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from furia_acl.gui import make_server
+from furia_acl import reader
+from furia_acl.reader import read_card
+from test_reader import fake_run
+
+reader.find_client=reader.find_port=lambda value=None: "fake"
 
 server=make_server()
 thread=threading.Thread(target=server.serve_forever,daemon=True)
@@ -39,10 +44,17 @@ try:
         assert page.locator(".result").count()==0
         page.get_by_role("button",name="Comparar").click()
         page.locator(".result").nth(1).wait_for()
+        server.read_card=lambda: read_card(run=fake_run)
+        page.locator("#read").click()
+        page.locator(".sector").nth(15).wait_for()
+        assert page.locator(".sector:disabled").count()==1
+        page.locator(".sector").nth(1).click()
+        page.get_by_text("Setor 1 do cartão lido.").wait_for()
+        assert page.locator(".hex").first.inner_text()=="0F 07 8F"
         page.set_viewport_size({"width":390,"height":844})
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
         assert not errors, errors
         browser.close()
-    print("Browser smoke: initial compare, 48 bits, selected complement, adjusted view, download, invalid ACL, malformed input, mobile layout: PASS")
+    print("Browser smoke: initial compare, 48 bits, selected complement, adjusted view, download, invalid ACL, malformed input, card reading with a fake client, mobile layout: PASS")
 finally:
     server.shutdown();server.server_close();thread.join()

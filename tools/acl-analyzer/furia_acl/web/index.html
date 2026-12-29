@@ -9,9 +9,14 @@
 <script src="/app.js" defer></script>
 </head>
 <body>
-<header><div class="brand"><img class="mark" src="/icon.svg" alt="" width="44" height="44"><div><strong>FURIA<span> LABS</span></strong><small>RFID RESEARCH</small></div></div><div class="local"><span></span> Sessão local · v0.2.0</div></header>
+<header><div class="brand"><img class="mark" src="/icon.svg" alt="" width="44" height="44"><div><strong>FURIA<span> LABS</span></strong><small>RFID RESEARCH</small></div></div><div class="local"><span></span> Sessão local · v0.3.0</div></header>
 <main>
 <section class="intro"><div><div class="eyebrow">MIFARE CLASSIC 1K</div><h1>ACL Analyzer</h1><p>Inspecione os bits de acesso e compare as permissões de um setor.</p></div><button id="export" class="secondary" disabled>Exportar JSON</button></section>
+<section class="panel reader" aria-label="Leitura do cartão">
+<div class="formhead"><div><h2>Leitura do cartão</h2><p>Encoste um MIFARE Classic 1K seu no Proxmark3. Somente leitura, com a chave padrão de fábrica.</p></div><button type="button" id="read" class="primary">Ler cartão</button></div>
+<div id="readmessage" role="status" aria-live="polite"></div>
+<div id="sectors" class="sectors"></div>
+</section>
 <form id="form" class="panel">
 <div class="formhead"><h2>Configurações</h2><span>3 bytes hexadecimais por entrada</span></div>
 <div class="inputs"><label>ACL A <span>Referência</span><input id="a" value="FF0780" autocomplete="off" spellcheck="false" required></label><label>ACL B <span>Opcional</span><input id="b" value="0F078F" autocomplete="off" spellcheck="false"></label><button type="submit" class="primary">Analisar</button></div>
@@ -25,7 +30,7 @@
 <div class="legend"><span><i class="tag ab">AB</i> A ou B</span><span><i class="tag a">A</i> chave A</span><span><i class="tag b">B</i> chave B</span><span><i class="tag denied">—</i> negado</span></div>
 </section>
 <section id="notes" class="panel notes" hidden><h2>Observações da análise</h2><ul id="warnings"></ul></section>
-<footer>FURIA Labs · Pesquisa autorizada · Sem comunicação com cartões ou serviços externos. <a href="https://github.com/furia-code/furia-rfid-lab" target="_blank" rel="noopener noreferrer">Projeto no GitHub ↗</a></footer>
+<footer>FURIA Labs · Pesquisa autorizada · Cartões: somente leitura. Sem serviços externos. <a href="https://github.com/furia-code/furia-rfid-lab" target="_blank" rel="noopener noreferrer">Projeto no GitHub ↗</a></footer>
 </main>
 </body>
 </html>

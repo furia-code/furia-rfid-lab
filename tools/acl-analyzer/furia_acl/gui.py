@@ -1,4 +1,4 @@
-"""Offline graphical interface using a local, loopback-only HTTP server."""
+"""Graphical interface using a local, loopback-only HTTP server."""
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -6,6 +6,7 @@ from pathlib import Path
 import webbrowser
 
 from . import __version__, analyze, compare
+from .reader import ReaderError, read_card
 
 ASSETS = Path(__file__).with_name("web")
 FILES = {"/": ("index.html", "text/html"),
@@ -65,6 +66,13 @@ class Handler(BaseHTTPRequestHandler):
         data = self.rfile.read(min(max(size, 0), MAX_DRAIN))
         return data if 0 < size <= MAX_BODY else None
 
+    def _read_card(self):
+        try:
+            report = {"version": __version__, **self.server.read_card()}
+        except ReaderError as exc:
+            return self._json(503, {"error": exc.code})
+        self._json(200, report)
+
     def do_GET(self):
         if not self._local_host():
             return self._json(403, {"error": "Local host required."})
@@ -78,7 +86,7 @@ class Handler(BaseHTTPRequestHandler):
         origin = f"http://127.0.0.1:{self.server.server_port}"
         if not self._local_host() or self.headers.get("Origin") != origin:
             return self._json(403, {"error": "Same-origin requests only."})
-        if self.path != "/api/analyze":
+        if self.path not in ("/api/analyze", "/api/read"):
             return self._json(404, {"error": "Not found."})
         if self.headers.get_content_type() != "application/json":
             return self._json(415, {"error": "JSON required."})
@@ -86,6 +94,10 @@ class Handler(BaseHTTPRequestHandler):
             if body is None:
                 raise ValueError("Invalid request size.")
             payload = json.loads(body)
+            if self.path == "/api/read":
+                if payload != {}:
+                    raise ValueError("Invalid request.")
+                return self._read_card()
             if not isinstance(payload, dict) or set(payload) != {"values"}:
                 raise ValueError("Invalid request.")
             self._json(200, build_report(payload["values"]))
@@ -93,15 +105,19 @@ class Handler(BaseHTTPRequestHandler):
             self._json(400, {"error": str(exc)})
 
 
-def make_server(port=0):
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+def make_server(port=0, client=None, reader_port=None):
+    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server.read_card = lambda: read_card(client, reader_port)
+    return server
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-browser", action="store_true", help="Do not open browser automatically")
+    parser.add_argument("--client", help="Proxmark3 client path (or FURIA_PM3_CLIENT)")
+    parser.add_argument("--reader-port", help="reader serial port (or FURIA_PM3_PORT); detected if omitted")
     args = parser.parse_args()
-    with make_server() as server:
+    with make_server(client=args.client, reader_port=args.reader_port) as server:
         url = f"http://127.0.0.1:{server.server_port}/"
         print(f"FURIA ACL Analyzer: {url}\nPress Ctrl+C to stop.")
         if not args.no_browser:
