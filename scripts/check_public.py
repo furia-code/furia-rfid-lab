@@ -43,11 +43,20 @@ tools/acl-analyzer/.gitignore
 tools/acl-analyzer/LICENSE
 tools/acl-analyzer/README.md
 tools/acl-analyzer/README.pt-BR.md
+tools/acl-analyzer/docs/GUI-PLAN.md
+tools/acl-analyzer/docs/GUI-VALIDATION.md
 tools/acl-analyzer/docs/VALIDATION.md
 tools/acl-analyzer/furia_acl/__init__.py
 tools/acl-analyzer/furia_acl/__main__.py
 tools/acl-analyzer/furia_acl/core.py
+tools/acl-analyzer/furia_acl/gui.py
+tools/acl-analyzer/furia_acl/web/app.js
+tools/acl-analyzer/furia_acl/web/index.html
+tools/acl-analyzer/furia_acl/web/style.css
+tools/acl-analyzer/start-gui.cmd
+tools/acl-analyzer/tests/browser_smoke.py
 tools/acl-analyzer/tests/test_acl.py
+tools/acl-analyzer/tests/test_gui.py
 """.strip().splitlines())
 
 PATTERNS = {

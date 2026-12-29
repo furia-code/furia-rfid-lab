@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FURIA ACL Analyzer</title>
+<link rel="stylesheet" href="/style.css">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><div class="brand"><div class="mark" aria-hidden="true">F</div><div><strong>FURIA<span> LABS</span></strong><small>RFID RESEARCH</small></div></div><div class="local"><span></span> Sessão local · v0.2.0</div></header>
+<main>
+<section class="intro"><div><div class="eyebrow">MIFARE CLASSIC 1K</div><h1>ACL Analyzer</h1><p>Inspecione os bits de acesso e compare as permissões de um setor.</p></div><button id="export" class="secondary" disabled>Exportar JSON</button></section>
+<form id="form" class="panel">
+<div class="formhead"><h2>Configurações</h2><span>3 bytes hexadecimais por entrada</span></div>
+<div class="inputs"><label>ACL A <span>Referência</span><input id="a" value="FF0780" autocomplete="off" spellcheck="false" required></label><label>ACL B <span>Opcional</span><input id="b" value="0F078F" autocomplete="off" spellcheck="false"></label><button type="submit" class="primary">Analisar</button></div>
+<div class="presets"><span>Exemplos sintéticos:</span><button type="button" data-a="FF0780" data-b="">Transporte</button><button type="button" data-a="FE0780" data-b="">Corrompido</button><button type="button" data-a="0F078F" data-b="">Somente leitura</button><button type="button" data-a="FF0780" data-b="0F078F">Comparar</button></div>
+</form>
+<div id="message" role="status" aria-live="polite"></div>
+<section id="results" aria-label="Resultados"></section>
+<section id="permissions" class="panel" hidden>
+<div class="sectionhead"><div><h2>Permissões por bloco</h2><p>Índices relativos de um setor · A/B = papéis de autenticação</p></div><div class="switch" aria-label="Modo de permissões"><button id="nominal" aria-pressed="true">Nominais</button><button id="adjusted" aria-pressed="false">Ajustadas</button></div></div>
+<div id="table"></div>
+<div class="legend"><span><i class="tag ab">AB</i> A ou B</span><span><i class="tag a">A</i> chave A</span><span><i class="tag b">B</i> chave B</span><span><i class="tag denied">—</i> negado</span></div>
+</section>
+<section id="notes" class="panel notes" hidden><h2>Observações da análise</h2><ul id="warnings"></ul></section>
+<footer>FURIA Labs · Pesquisa autorizada · Sem comunicação com cartões ou serviços externos. <a href="https://github.com/furia-code/furia-rfid-lab" target="_blank" rel="noopener noreferrer">Projeto no GitHub ↗</a></footer>
+</main>
+</body>
+</html>

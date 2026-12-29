@@ -1,6 +1,6 @@
-# FURIA ACL Analyzer v0.1.0
+# FURIA ACL Analyzer v0.2.0
 
-Offline, dependency-free Python CLI for inspecting three MIFARE Classic 1K access-condition bytes. Original FURIA Labs code, MIT licensed. [Português](README.pt-BR.md).
+Offline, dependency-free Python CLI and local graphical interface for inspecting three MIFARE Classic 1K access-condition bytes. Original FURIA Labs code, MIT licensed. [Português](README.pt-BR.md).
 
 ## Quick start
 
@@ -15,6 +15,21 @@ python -m unittest discover -s tests -v
 ```
 
 On Windows use `py -3` instead of `python` if necessary. Separate bytes can be passed in a single quoted argument, e.g. `"FF 07 80"`. Output files are never overwritten. Exit status 0 indicates valid redundancy; 2 indicates invalid input, redundancy or CLI error. Validity does not certify the security of a sector.
+
+## Graphical interface
+
+```sh
+python -m furia_acl.gui
+```
+
+On Windows you can also double-click `start-gui.cmd`. The browser opens on `127.0.0.1` with a synthetic comparison loaded; if it does not, copy the address printed in the terminal, or use `--no-browser` to skip opening it. Press Ctrl+C in the terminal to stop.
+
+- Analyze one or two values, or load one of the synthetic examples.
+- Select a bit to highlight its complement.
+- Switch between nominal and authentication-adjusted rights.
+- Export the current result as JSON; it is saved only by your browser.
+
+The interface is in Portuguese. It uses HTTP on this computer only and makes no external request; the GitHub link opens only if clicked. See the [GUI plan](docs/GUI-PLAN.md) and [GUI validation](docs/GUI-VALIDATION.md).
 
 ## What the report means
 
@@ -32,7 +47,7 @@ Only offline decoding was compared with PM3 client output; no card was modified 
 
 ## Scope and ethics
 
-Authorized research, education and defensive review only. No serial/USB interface, network, authentication, key recovery, cloning, tag writing, firmware dumps or live credential handling. Use synthetic access bytes; do not publish private lab evidence or real credential material. Not a certification tool: clone behavior, card state and sector-specific restrictions are outside scope.
+Authorized research, education and defensive review only. No serial/USB interface, external network access, card authentication, key recovery, cloning, tag writing, firmware dumps or live credential handling. Use synthetic access bytes; do not publish private lab evidence or real credential material. Not a certification tool: clone behavior, card state and sector-specific restrictions are outside scope.
 
 Reference: NXP, [MIFARE Classic EV1 1K, MF1S50yyX/V1](https://www.nxp.com/docs/en/data-sheet/MF1S50YYX_V1.pdf), section 8.7, access-bit layout and tables 7–8.
 

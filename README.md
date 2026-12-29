@@ -37,7 +37,7 @@ The ACL Analyzer comparison is documented separately in [LAB-003](05-lab-experim
 | [Experiments](05-lab-experiments/) | Read-only lab exercises and evidence templates |
 | [Assessments](06-security-audits/) | Authorization and reporting methodology |
 | [Automation](07-automation/) | Original helper scope |
-| [ACL Analyzer](tools/acl-analyzer/) | Offline MIFARE Classic 1K access-condition decoder |
+| [ACL Analyzer](tools/acl-analyzer/) | Offline MIFARE Classic 1K access-condition decoder, with CLI and local graphical interface |
 | [Reports](08-technical-reports/) | Technical report index |
 
 ## Requirements and first session
