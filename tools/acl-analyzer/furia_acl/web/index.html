@@ -9,19 +9,38 @@
 <script src="/app.js" defer></script>
 </head>
 <body>
-<header><div class="brand"><img class="mark" src="/icon.svg" alt="" width="44" height="44"><div><strong>FURIA<span> LABS</span></strong><small>RFID RESEARCH</small></div></div><div class="local"><span></span> Sessão local · v0.3.0</div></header>
+<header><div class="brand"><img class="mark" src="/icon.svg" alt="" width="44" height="44"><div><strong>FURIA<span> LABS</span></strong><small>RFID RESEARCH</small></div></div><div class="local"><span></span> Sessão local · v0.4.0</div></header>
 <main>
 <section class="intro"><div><div class="eyebrow">MIFARE CLASSIC 1K</div><h1>ACL Analyzer</h1><p>Inspecione os bits de acesso e compare as permissões de um setor.</p></div><button id="export" class="secondary" disabled>Exportar JSON</button></section>
 <section class="panel reader" aria-label="Leitura do cartão">
-<div class="formhead"><div><h2>Leitura do cartão</h2><p>Encoste um MIFARE Classic 1K seu no Proxmark3. Somente leitura, com a chave padrão de fábrica.</p></div><button type="button" id="read" class="primary">Ler cartão</button></div>
+<div class="formhead"><div><h2>Leitura do cartão <span class="source physical">FÍSICO</span></h2><p>Encoste um cartão seu no Proxmark3. Somente leitura; em MIFARE Classic 1K, tenta apenas a chave padrão de fábrica.</p></div><button type="button" id="read" class="primary">Ler cartão</button></div>
 <div id="readmessage" role="status" aria-live="polite"></div>
+<div id="identity" hidden>
+<dl class="identity">
+<div><dt>Tecnologia detectada</dt><dd id="technology"></dd></div>
+<div><dt>UID <button type="button" id="reveal" class="link">Mostrar</button></dt><dd id="uid" class="mono"></dd></div>
+<div><dt>ATQA</dt><dd id="atqa" class="mono"></dd></div>
+<div><dt>SAK</dt><dd id="sak" class="mono"></dd></div>
+<div><dt>Leitura</dt><dd id="readingid" class="mono"></dd></div>
+<div><dt>Horário</dt><dd id="readingtime"></dd></div>
+</dl>
+<p id="uidchange"></p>
+<p class="hint">A tecnologia é inferida pelo SAK. O UID pode ser copiado e não prova que um cartão é autêntico.</p>
+</div>
 <div id="sectors" class="sectors"></div>
 </section>
+<section id="history" class="panel" aria-label="Histórico temporário" hidden>
+<div class="formhead"><div><h2>Histórico temporário <span class="source physical">FÍSICO</span></h2><p>Fica só na memória, até 20 leituras, e some ao fechar a ferramenta. Marque duas para comparar.</p></div><div class="actions"><button type="button" id="compare" disabled>Comparar</button><button type="button" id="clearhistory">Limpar</button></div></div>
+<div class="tablewrap"><table><thead><tr><th><span class="sr">Selecionar</span></th><th>Horário</th><th>Leitura</th><th>Tecnologia</th><th>UID</th><th>Setores</th></tr></thead><tbody id="entries"></tbody></table></div>
+<div id="comparemessage" role="status" aria-live="polite"></div>
+<div id="comparison" class="sectors"></div>
+</section>
 <form id="form" class="panel">
-<div class="formhead"><h2>Configurações</h2><span>3 bytes hexadecimais por entrada</span></div>
+<div class="formhead"><h2>Análise manual <span class="source synthetic">SINTÉTICO</span></h2><span>3 bytes hexadecimais por entrada</span></div>
 <div class="inputs"><label>ACL A <span>Referência</span><input id="a" value="FF0780" autocomplete="off" spellcheck="false" required></label><label>ACL B <span>Opcional</span><input id="b" value="0F078F" autocomplete="off" spellcheck="false"></label><button type="submit" class="primary">Analisar</button></div>
 <div class="presets"><span>Exemplos sintéticos:</span><button type="button" data-a="FF0780" data-b="">Transporte</button><button type="button" data-a="FE0780" data-b="">Corrompido</button><button type="button" data-a="0F078F" data-b="">Somente leitura</button><button type="button" data-a="FF0780" data-b="0F078F">Comparar</button></div>
 </form>
+<div id="origin" hidden></div>
 <div id="message" role="status" aria-live="polite"></div>
 <section id="results" aria-label="Resultados"></section>
 <section id="permissions" class="panel" hidden>

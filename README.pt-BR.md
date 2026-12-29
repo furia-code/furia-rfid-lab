@@ -35,7 +35,7 @@ Dados do diagnóstico local de 28/12/2026, exceto o LAB-002, cuja data não foi 
 - [Experimentos](05-lab-experiments/): exercícios de laboratório.
 - [Auditorias](06-security-audits/): escopo, autorização e relatórios.
 - [Automação](07-automation/): utilitários originais.
-- [ACL Analyzer](tools/acl-analyzer/README.pt-BR.md): decodificador das condições de acesso MIFARE Classic 1K, com CLI, interface gráfica local e leitura opcional de cartão, sem gravação; veja o [LAB-003](05-lab-experiments/LAB-003.pt-BR.md).
+- [ACL Analyzer](tools/acl-analyzer/README.pt-BR.md): decodificador das condições de acesso MIFARE Classic 1K, com CLI, interface gráfica local e identificação, leitura e comparação opcionais de cartões, sem gravação; veja o [LAB-003](05-lab-experiments/LAB-003.pt-BR.md).
 - [Relatórios](08-technical-reports/): índice técnico.
 
 ## Requisitos e primeira sessão
